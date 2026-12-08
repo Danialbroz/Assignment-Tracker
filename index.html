@@ -2521,8 +2521,8 @@ async function pushOn() {
     const { publicKey } = await (await fetch('/push')).json();
     const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
     try { await pushSend(sub, true); } catch (e) { await sub.unsubscribe(); throw e; }
-    toast('Notifications are on for this device.');
-  } catch (e) { toast(`Could not turn on notifications. ${e.message}`); }
+    paintPush(true); toast('Notifications are on for this device.');
+  } catch (e) { paintPush(false); toast(`Could not turn on notifications. ${e.message}`); }
 }
 async function pushOff() {
   const sub = await pushSub(); if (!sub) return;
