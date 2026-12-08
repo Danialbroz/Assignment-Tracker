@@ -2549,7 +2549,9 @@ function openVle() {
         <label for="vle-g-${h(c.id)}" style="flex:1;min-width:0">${h(c.code)} · ${h(c.name)}</label>
         <input type="text" id="vle-g-${h(c.id)}" data-vle-group="${h(c.id)}" autocomplete="off" placeholder="all" style="width:130px" value="${h(group(c.id))}">
       </div>`).join('')}
-      <div class="dlg-foot">${S.settings.vleUrl ? `<button class="btn quiet" data-action="vle-off">Turn off</button>` : '<span></span>'}
+      <p style="margin:14px 0 6px">Notifications <span class="muted">(this device, checked hourly, even when Ledger is closed. Your calendar link is stored on the server for this.)</span></p>
+      <button class="btn small" id="vle-push" data-action="push-toggle">Turn on notifications</button>
+      <div class="dlg-foot">${S.settings.vleUrl ? `<button class="btn quiet" data-action="vle-off">Turn off sync</button>` : '<span></span>'}
         <button class="btn primary" data-action="vle-save">Save and sync</button></div>
     </div>`;
   if (!$('#dlg-import').open) $('#dlg-import').showModal();
