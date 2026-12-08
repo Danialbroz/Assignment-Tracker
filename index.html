@@ -2555,6 +2555,7 @@ function openVle() {
         <button class="btn primary" data-action="vle-save">Save and sync</button></div>
     </div>`;
   if (!$('#dlg-import').open) $('#dlg-import').showModal();
+  pushSub().then(sub => { const b = $('#vle-push'); if (sub && b) { b.dataset.on = '1'; b.textContent = 'Turn off notifications'; } });
 }
 function exportJSON() {
   const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
