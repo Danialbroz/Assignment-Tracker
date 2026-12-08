@@ -2555,9 +2555,7 @@ function openVle() {
       <div class="dlg-foot">${S.settings.vleUrl ? `<button class="btn quiet" data-action="vle-off">Turn off sync</button>` : '<span></span>'}
         <button class="btn primary" data-action="vle-save">Save and sync</button></div>
     </div>`;
-  if (!$('#dlg-import').open) $('#dlg-import').showModal();
-  pushSub().then(sub => { const b = $('#vle-push'); if (sub && b) { b.dataset.on = '1'; b.textContent = 'Turn off notifications'; } });
-}
+  if (!$('#dlg-import').open) $('#dlg-import').showModal();}
 function exportJSON() {
   const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
