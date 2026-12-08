@@ -2933,8 +2933,9 @@ setInterval(() => {
 }, 60000);
 if (!location.hash) history.replaceState(null, '', '#/today');
 setRoute();
-syncPull();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPull(); });
+const refresh = () => syncPull().then(() => vleSync()); // cloud copy first, then the VLE
+refresh();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 </script>
 <script>
 /* Apple-style date + time picker: month grid and spinning wheels. Replaces the browser's datetime-local popup. */
