@@ -2667,7 +2667,7 @@ document.addEventListener('click', e => {
     }
     case 'vle': openVle(); break;
     case 'vle-save':
-      S.settings.vleUrl = $('#vle-url').value.trim(); S.settings.vleGroup = $('#vle-group').value.trim(); save();
+      S.settings.vleUrl = $('#vle-url').value.trim(); S.settings.vleGroups = Object.fromEntries($$('[data-vle-group]').map(i => [i.dataset.vleGroup, i.value.trim()])); delete S.settings.vleGroup; save();
       $('#dlg-import').close(); vleSync(true); break;
     case 'vle-off': delete S.settings.vleUrl; save(); $('#dlg-import').close(); toast('VLE sync turned off.'); break;
     case 'profile-edit': openProfile(); break;
