@@ -1366,6 +1366,9 @@ function renderRail() {
   bar.insertAdjacentHTML('beforeend', tabs.map(([k, l, tip]) => k === 'new'
     ? `<button class="tab-new" data-action="new" title="${tip}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${l}</span></button>`
     : `<a href="#/${k}" title="${tip}" ${ui.route === k && !ui.search ? 'aria-current="page"' : ''}><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${TI[k]}</svg><span>${l}</span></a>`).join(''));
+  const bell = 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0';
+  const prefs = remindPrefs();
+  const remindRow = (key, label) => `<div class="remind-row"><span>${label}</span><button class="theme-sw mini" data-action="remind-toggle" data-id="${key}" role="switch" aria-checked="${prefs[key]}" aria-label="${label}"><span class="ts-thumb"></span><span class="ts-opt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${bell}M3 3l18 18"/></svg></span><span class="ts-opt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${bell}"/></svg></span></button></div>`;
   // same options feed the sidebar Settings menu and the touch-only dropdown beside "Add assignment"
   const setItems = `
         <button class="link-btn" data-action="import">Import syllabus / .ics</button>
