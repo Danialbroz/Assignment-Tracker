@@ -2506,8 +2506,11 @@ function openVle() {
       <p style="margin:0 0 8px;color:var(--ink-2)">In the <a href="https://vle.unikl.edu.my/calendar/export.php" target="_blank" rel="noopener">VLE export page</a>, choose All events and Recent and next 60 days, then Get calendar URL. Paste it here. Keep it private: anyone with it can read your calendar.</p>
       <label for="vle-url">Calendar link</label>
       <input type="password" id="vle-url" autocomplete="off" style="width:100%;margin:4px 0 12px" value="${h(S.settings.vleUrl || '')}">
-      <label for="vle-group">Your lab group (leave empty to show all)</label>
-      <input type="text" id="vle-group" autocomplete="off" placeholder="L02-B02" style="width:100%;margin:4px 0 0" value="${h(group)}">
+      <p style="margin:0 0 4px">Your group in each course <span class="muted">(optional: empty shows every group)</span></p>
+      ${S.courses.map(c => `<div class="imp-row" style="margin-top:6px">
+        <label for="vle-g-${h(c.id)}" style="flex:1;min-width:0">${h(c.code)} · ${h(c.name)}</label>
+        <input type="text" id="vle-g-${h(c.id)}" data-vle-group="${h(c.id)}" autocomplete="off" placeholder="all" style="width:130px" value="${h(group(c.id))}">
+      </div>`).join('')}
       <div class="dlg-foot">${S.settings.vleUrl ? `<button class="btn quiet" data-action="vle-off">Turn off</button>` : '<span></span>'}
         <button class="btn primary" data-action="vle-save">Save and sync</button></div>
     </div>`;
