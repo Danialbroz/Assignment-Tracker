@@ -1,8 +1,7 @@
-// Runs every hour: tells each registered device about new or moved VLE deadlines.
+// Runs every hour: tells each registered device about assignments due soon and new or moved VLE deadlines.
 import { fetchCalendar, upcoming } from '../lib/vle.mjs';
 import { vapidKeys, sendPush } from '../lib/push.mjs';
-
-const when = due => new Date(due).toLocaleString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+import { when, dueSoon, reminder } from '../lib/remind.mjs';
 
 export function news(events, seen) {
   return events.filter(e => seen[e.uid] !== e.due).map(e => ({ ...e, moved: e.uid in seen }));
