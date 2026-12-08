@@ -2457,7 +2457,6 @@ function parseICS(text) {
    ========================================================= */
 const groupCodes = s => (String(s).toUpperCase().match(/L\d+-[BT]\d+/g) || []);
 function vleMerge(events) {
-  const mine = groupCodes(S.settings.vleGroup || '');
   const seen = new Set(S.settings.vleSeen || []); // so a deleted item stays deleted
   const key = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
   let added = 0, moved = 0, linked = 0, unknown = 0;
