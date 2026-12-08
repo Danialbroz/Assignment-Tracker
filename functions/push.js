@@ -31,8 +31,18 @@ export async function onRequestPost({ request, env }) {
     const sent = await sendPush(await vapidKeys(env.PUSH), sub, { title: 'Ledger notifications are on', body: `Watching your VLE. ${events.length} upcoming ${events.length === 1 ? 'deadline' : 'deadlines'} right now.` });
     if (!sent.ok) return reply(502, `The push service refused the test alert (${sent.status}).`);
   }
-  // what is already there is not news
-  await env.PUSH.put(key, JSON.stringify({ sub, url: url.href, codes, groups, seen: Object.fromEntries(events.map(e => [e.uid, e.due])) }));
+  const due = (Array.isArray(body.due) ? body.due : []).slice(0, 200)
+    .map(a => ({ id: String(a?.id).slice(0, 80), code: String(a?.code || '').slice(0, 30), title: String(a?.title || '').slice(0, 200), due: Number(a?.due) }))
+    .filter(a => Number.isFinite(a.due));
+  const old = await env.PUSH.get(key, 'json');
+  // what is already there is not news; an update from the same setup keeps what is still waiting to be announced
+  const same = old && !body.hello && old.url === url.href && JSON.stringify([old.codes, old.groups]) === JSON.stringify([codes, groups]);
+  const seen = same ? old.seen : Object.fromEntries(events.map(e => [e.uid, e.due]));
+  const reminded = { ...old?.reminded };
+  const soon = dueSoon(due, reminded);
+  // sent right away, so an assignment added close to its deadline does not wait for the hourly check
+  if (soon.length && (await sendPush(await vapidKeys(env.PUSH), sub, reminder(soon))).ok) for (const a of soon) reminded[a.id] = a.due;
+  await env.PUSH.put(key, JSON.stringify({ sub, url: url.href, codes, groups, seen, due, reminded }));
   return reply(200, 'ok');
 }
 
