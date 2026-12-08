@@ -2511,6 +2511,7 @@ async function pushSend(sub, hello) {
   if (!res.ok) throw new Error(res.status === 404 ? 'Notifications are not available here.' : await res.text());
   localStorage.setItem(KEY + '.push', config);
 }
+function paintPush(on) { ui.pushOn = on; $$('[data-action="push-toggle"]').forEach(sw => sw.setAttribute('aria-checked', on)); }
 async function pushOn() {
   try {
     if (!pushOK()) throw new Error('This browser cannot do notifications. On iPhone, use Share, Add to Home Screen, then open Ledger from that icon.');
