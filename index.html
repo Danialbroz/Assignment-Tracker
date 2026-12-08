@@ -1112,7 +1112,7 @@ let S = load() || seed();
 function save(stamp = true) {
   if (stamp) S.updatedAt = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-  if (stamp) syncPush();
+  if (stamp) { syncPush(); clearTimeout(save.t); save.t = setTimeout(pushRefresh, 3000); } // reminders follow edits
 }
 save(false); // seed/load write: no stamp, so a fresh device never beats the cloud copy
 
