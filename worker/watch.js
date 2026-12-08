@@ -33,6 +33,7 @@ export default {
       try {
         const device = await env.PUSH.get(name, 'json');
         if (!device) continue;
+        console.log('DEBUG alarms', device.remind?.alarms?.length ?? 'none', 'rung', Object.keys(device.rung || {}).length, 'due now', reminders(device).map(a => a.field).join(',') || '-');
         let changed = false, gone = false;
         // sends one alert and remembers what it covered; a refused one stays unmarked, so a later run retries
         const tell = async alert => {
