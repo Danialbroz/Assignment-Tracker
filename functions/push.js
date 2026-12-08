@@ -38,11 +38,16 @@ export async function onRequestPost({ request, env }) {
   // what is already there is not news; an update from the same setup keeps what is still waiting to be announced
   const same = old && !body.hello && old.url === url.href && JSON.stringify([old.codes, old.groups]) === JSON.stringify([codes, groups]);
   const seen = same ? old.seen : Object.fromEntries(events.map(e => [e.uid, e.due]));
-  const reminded = { ...old?.reminded };
-  const soon = dueSoon(due, reminded);
-  // sent right away, so an assignment added close to its deadline does not wait for the hourly check
-  if (soon.length && (await sendPush(await vapidKeys(env.PUSH), sub, reminder(soon))).ok) for (const a of soon) reminded[a.id] = a.due;
-  await env.PUSH.put(key, JSON.stringify({ sub, url: url.href, codes, groups, seen, due, reminded }));
+  const remind = {
+    day: body.remind?.day !== false,
+    week: body.remind?.week === true,
+    alarms: (Array.isArray(body.remind?.alarms) ? body.remind.alarms : []).slice(0, 10).map(Number).filter(Number.isFinite)
+  };
+  const device = { sub, url: url.href, codes, groups, seen, due, remind, reminded: { ...old?.reminded }, weekly: { ...old?.weekly }, rung: { ...old?.rung } };
+  // sent right away, so an assignment added close to its deadline does not wait for the next check
+  for (const alert of reminders(device)) if ((await sendPush(await vapidKeys(env.PUSH), sub, alert.message)).ok) mark(device, alert);
+  await env.PUSH.put(key, JSON.stringify(device));
+  if (!old) await env.PUSH.delete('devices'); // the worker's list of devices, rebuilt on its next run
   return reply(200, 'ok');
 }
 
