@@ -2707,10 +2707,12 @@ document.addEventListener('click', e => {
       save(); $('#dlg-import').close(); renderRail(); renderMain(); toast(`Imported ${rows.length} ${rows.length === 1 ? 'item' : 'items'}.`); break;
     }
     case 'vle': openVle(); break;
-    case 'vle-save':
-      S.settings.vleUrl = $('#vle-url').value.trim(); S.settings.vleGroups = Object.fromEntries($$('[data-vle-group]').map(i => [i.dataset.vleGroup, i.value.trim()])); delete S.settings.vleGroup; save();
-      $('#dlg-import').close(); vleSync(true); break;
-    case 'vle-off': delete S.settings.vleUrl; save(); $('#dlg-import').close(); toast('VLE sync turned off.'); break;
+    case 'vle-save': saveVle(); $('#dlg-import').close(); vleSync(true); pushRefresh(); break;
+    case 'vle-off': delete S.settings.vleUrl; save(); $('#dlg-import').close(); pushOff().catch(() => {}); toast('VLE sync turned off.'); break;
+    case 'push-toggle':
+      if (t.dataset.on) { $('#dlg-import').close(); pushOff().then(() => toast('Notifications are off for this device.'), () => toast('Could not turn off notifications. Try again.')); }
+      else { saveVle(); $('#dlg-import').close(); pushOn().then(() => vleSync(true)); } // pushOn asks permission while still inside the click
+      break;
     case 'profile-edit': openProfile(); break;
     case 'pf-photo': $('#pf-photo-file').click(); break;
     case 'pf-photo-rm': ui.quick.photo = null; pfPrev(); break;
