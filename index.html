@@ -2067,9 +2067,7 @@ function viewClass(id) {
   q.innerHTML = `
     <div class="tt-view">
       <p class="quick-title"><span class="sq" style="--c:var(--tc)"></span> ${h(TT_TYPES[x.type] || 'Lecture')}</p>
-      <h2 class="tv-name">${h(c?.name || c?.code || 'Class')}</h2>
-      <p class="mono tv-code">${h(c?.code || '')}</p>
-      <div class="tv-grid">
+      <h2 class="tv-name">${h(c?.name || c?.code || 'Class')}</h2>      <div class="tv-grid">
         ${row('Day', WD[(+x.day + 1) % 7])}${row('Time', `${x.start} – ${x.end}`)}
         ${row('Length', `${Math.floor(mins / 60)}h${mins % 60 ? ' ' + (mins % 60) + 'm' : ''}`)}${row('Room', x.room)}
         ${row('Group', x.group)}${row('Lecturer', x.lecturer)}${row('Instructor', c?.instructor)}
