@@ -2462,7 +2462,8 @@ function vleMerge(events) {
   let added = 0, moved = 0, linked = 0, unknown = 0;
   for (const ev of events) {
     if (!ev.uid || / opens$/i.test(ev.summary)) continue;
-    const groups = groupCodes(ev.summary);
+    const courseId = eventCourse(ev);
+    const groups = groupCodes(ev.summary), mine = groupCodes(S.settings.vleGroups?.[courseId] || ''); // groups differ per course
     if (mine.length && groups.length && !groups.some(g => mine.includes(g))) continue;
     const title = moodleTitle(ev.summary), dueAt = ev.date.toISOString();
     const courseId = eventCourse(ev);
