@@ -2761,6 +2761,9 @@ document.addEventListener('click', e => {
     case 'vle': openVle(); break;
     case 'vle-save': saveVle(); $('#dlg-import').close(); vleSync(true); pushRefresh(); break;
     case 'vle-off': delete S.settings.vleUrl; save(); $('#dlg-import').close(); pushOff().catch(() => {}); toast('VLE sync turned off.'); break;
+    case 'remind-toggle': saveRemind({ [id]: !remindPrefs()[id] }); break;
+    case 'alarm-add': { const i = $('#alarm-input'); i.value = toInput(new Date(Date.now() + 3600000)); i.click(); break; } // opens the due date picker
+    case 'alarm-del': saveRemind({ alarms: remindPrefs().alarms.filter(x => x !== +id) }); break;
     case 'push-toggle':
       if (ui.pushBusy) break;
       if (!ui.pushOn && !S.settings.vleUrl) { toast('Add your VLE calendar link first.', { label: 'VLE sync', fn: openVle }); break; }
