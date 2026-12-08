@@ -2711,7 +2711,7 @@ document.addEventListener('click', e => {
     case 'vle-off': delete S.settings.vleUrl; save(); $('#dlg-import').close(); pushOff().catch(() => {}); toast('VLE sync turned off.'); break;
     case 'push-toggle':
       if (t.dataset.on) { $('#dlg-import').close(); pushOff().then(() => toast('Notifications are off for this device.'), () => toast('Could not turn off notifications. Try again.')); }
-      else { saveVle(); $('#dlg-import').close(); pushOn().then(() => vleSync(true)); } // pushOn asks permission while still inside the click
+      else { saveVle(); $('#dlg-import').close(); pushOn().then(() => vleSync()); } // pushOn asks permission while still inside the click; the quiet sync keeps its message on screen
       break;
     case 'profile-edit': openProfile(); break;
     case 'pf-photo': $('#pf-photo-file').click(); break;
