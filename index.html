@@ -2978,7 +2978,7 @@ setInterval(() => {
 }, 60000);
 if (!location.hash) history.replaceState(null, '', '#/today');
 setRoute();
-const refresh = () => syncPull().then(() => vleSync()); // cloud copy first, then the VLE
+const refresh = () => syncPull().then(() => { vleSync(); pushRefresh(); }); // cloud copy first, then the VLE
 refresh();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 </script>
