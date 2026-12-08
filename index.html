@@ -2526,7 +2526,7 @@ async function vleSync(manual) {
   } catch (e) { toast(`VLE sync failed. ${e.message}`); }
   finally { vleBusy = false; }
 }
-/* Notifications while Ledger is closed: this device registers with /push, worker/watch.js checks hourly */
+/* Notifications while Ledger is closed: this device registers with /push, worker/watch.js sends them */
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const pushSub = async () => pushOK() ? (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() : null;
 const pushConfig = () => JSON.stringify({ url: S.settings.vleUrl, codes: S.courses.map(c => c.code), groups: Object.fromEntries(S.courses.map(c => [c.code, S.settings.vleGroups?.[c.id] || ''])),
