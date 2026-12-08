@@ -2430,7 +2430,9 @@ function icsEvents(text) {
     else if (ev) {
       const i = ln.indexOf(':'); if (i < 0) continue;
       const k = ln.slice(0, i).split(';')[0].toUpperCase(); const v = ln.slice(i + 1);
-      if (k === 'SUMMARY') ev.summary = v.replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\n/gi, ' ');
+      if (k === 'SUMMARY') ev.summary = v.replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\n/gi, ' ').replace(/&(amp|lt|gt|quot|#39);/g, (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[e]));
+      if (k === 'UID') ev.uid = v;
+      if (k === 'CATEGORIES') ev.category = v;
       if (k === 'DUE' || (k === 'DTSTART' && !ev.date) || (k === 'DTEND' && !ev.date)) ev.date = toDate(v) || ev.date;
       if (k === 'DUE') ev.date = toDate(v) || ev.date;
     }
