@@ -1,4 +1,5 @@
-Live at https://assignment-tracker.gymtracker-dan.workers.dev (Cloudflare Workers, static files).
+Live at https://ledger-dan.pages.dev (Cloudflare Pages).
 
-After every change: run `npx wrangler deploy`, then commit and push to main. A push alone does not update Cloudflare.
-A new file the site needs must also be listed in `.assetsignore`.
+After every change: run `.\deploy.ps1`, then commit and push to main. A push alone does not update Cloudflare.
+A new file the site needs must also be listed in `deploy.ps1`.
+Changing the web address loses the saved data: Puter and the browser keep it per address.
