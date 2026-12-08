@@ -4,7 +4,7 @@ compatibility_date = "2026-12-01"
 workers_dev = false   # no public address: it only runs on the timer
 
 [triggers]
-crons = ["0 * * * *"]
+crons = ["* * * * *"]   # every minute, so an alarm rings on time
 
 [[kv_namespaces]]
 binding = "PUSH"
