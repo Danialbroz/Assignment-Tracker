@@ -1,0 +1,8 @@
+name = "ledger-dan"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+# registered devices for notifications (shared with worker/wrangler.toml)
+[[kv_namespaces]]
+binding = "PUSH"
+id = "2e8e2db4f87a473f98ecded21b37178a"
