@@ -47,7 +47,9 @@ export async function onRequestPost({ request, env }) {
   // sent right away, so an assignment added close to its deadline does not wait for the next check
   for (const alert of reminders(device)) if ((await sendPush(await vapidKeys(env.PUSH), sub, alert.message)).ok) mark(device, alert);
   await env.PUSH.put(key, JSON.stringify(device));
-  if (!old) await env.PUSH.delete('devices'); // the worker's list of devices, rebuilt on its next run
+  // the worker only looks at the devices in this list, so make sure this one is on it
+  const names = await env.PUSH.get('devices', 'json') || [];
+  if (!names.includes(key)) await env.PUSH.put('devices', JSON.stringify([...new Set([...(await env.PUSH.list({ prefix: 'd:' })).keys.map(k => k.name), key])]));
   return reply(200, 'ok');
 }
 
