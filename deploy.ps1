@@ -8,4 +8,6 @@ foreach ($f in $files) { Copy-Item (Join-Path $PSScriptRoot $f) $out }
 # wrangler picks up the functions folder from the current directory
 Push-Location $PSScriptRoot
 npx --yes wrangler@4 pages deploy $out --project-name ledger-dan --branch main
+# the hourly notification check is a separate Worker
+npx --yes wrangler@4 deploy -c worker/wrangler.toml
 Pop-Location
