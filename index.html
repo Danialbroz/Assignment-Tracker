@@ -2691,7 +2691,7 @@ function setPop(open) {
   p.classList.toggle('open', open); p.inert = !open; b.setAttribute('aria-expanded', open);
 }
 document.addEventListener('click', e => { // runs first: close on any outside tap or after picking an option (switches stay open)
-  if (!$('#set-pop').classList.contains('open') || e.target.closest('[data-action="set-pop"], #set-pop .theme-sw')) return;
+  if (!$('#set-pop').classList.contains('open') || e.target.closest('[data-action="set-pop"], #set-pop .theme-sw, #set-pop .remind, #alarm-input, .dtp-scrim')) return;
   setPop(false);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#set-pop').classList.contains('open')) setPop(false); });
