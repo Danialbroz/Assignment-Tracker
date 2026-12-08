@@ -2437,10 +2437,81 @@ function icsEvents(text) {
       if (k === 'DUE') ev.date = toDate(v) || ev.date;
     }
   }
-  return out.map(ev => {
+  return out;
+}
+/* Moodle puts the subject code in CATEGORIES ("IEB20603 - lecturer") and ends titles with "is due". */
+const isMoodle = ev => /@vle\./i.test(ev.uid || '');
+const moodleTitle = s => s.replace(/\s+(is due|closes)$/i, '').trim();
+const eventCourse = ev => { const k = String(ev.category || '').replace(/\s/g, '').toUpperCase(); return k ? S.courses.find(c => k.startsWith(c.code.replace(/\s/g, '').toUpperCase()))?.id : undefined; };
+function parseICS(text) {
+  const def = $('#imp-course')?.value || S.courses[0]?.id;
+  return icsEvents(text).map(ev => {
     const p = parseText(ev.summary);
-    return { accept: ev.date >= addDays(new Date(), -1), title: p.title || ev.summary, courseId: p.courseId || def, due: toInput(ev.date), weight: p.weight, estimate: p.estimate ?? (FIXED.test(ev.summary) ? 8 : 3) };
+    return { accept: ev.date >= addDays(new Date(), -1), title: isMoodle(ev) ? moodleTitle(ev.summary) : p.title || ev.summary, courseId: eventCourse(ev) || p.courseId || def, due: toInput(ev.date), weight: p.weight, estimate: p.estimate ?? (FIXED.test(ev.summary) ? 8 : 3) };
   }).sort((a, b) => a.due < b.due ? -1 : 1);
+}
+
+/* =========================================================
+   VLE SYNC: reads the UniKL calendar link through /vle (functions/vle.js)
+   ========================================================= */
+const groupCodes = s => (String(s).toUpperCase().match(/L\d+-[BT]\d+/g) || []);
+function vleMerge(events) {
+  const mine = groupCodes(S.settings.vleGroup || '');
+  const seen = new Set(S.settings.vleSeen || []); // so a deleted item stays deleted
+  const key = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  let added = 0, moved = 0, linked = 0, unknown = 0;
+  for (const ev of events) {
+    if (!ev.uid || / opens$/i.test(ev.summary)) continue;
+    const groups = groupCodes(ev.summary);
+    if (mine.length && groups.length && !groups.some(g => mine.includes(g))) continue;
+    const title = moodleTitle(ev.summary), dueAt = ev.date.toISOString();
+    const courseId = eventCourse(ev);
+    const old = S.assignments.find(a => a.vleUid === ev.uid)
+      || S.assignments.find(a => !a.vleUid && a.courseId === courseId && key(a.title) === key(title));
+    if (old) {
+      if (!old.vleUid) { old.vleUid = ev.uid; old.vleDue = dueAt; linked++; seen.add(ev.uid); }
+      else if (old.vleDue !== dueAt) { old.dueAt = old.vleDue = dueAt; moved++; } // only when the VLE changes it, so your own moves stay
+      continue;
+    }
+    if (seen.has(ev.uid) || ev.date < addDays(new Date(), -1)) continue;
+    if (!courseId) { unknown++; continue; }
+    S.assignments.push({ id: uid(), courseId, title, dueAt, startAt: new Date().toISOString(), weightPct: 0, estimateHrs: FIXED.test(title) ? 8 : 3, status: 'Not started', score: null, maxScore: null, subtasks: [], notes: '', links: [], createdAt: new Date().toISOString(), vleUid: ev.uid, vleDue: dueAt });
+    seen.add(ev.uid); added++;
+  }
+  S.settings.vleSeen = [...seen];
+  return { added, moved, linked, unknown };
+}
+let vleLast = 0, vleBusy = false;
+async function vleSync(manual) {
+  const url = S.settings.vleUrl;
+  if (!url || vleBusy || (!manual && Date.now() - vleLast < 15 * 60000)) return;
+  vleBusy = true;
+  try {
+    const res = await fetch('/vle', { method: 'POST', body: JSON.stringify({ url }) });
+    const text = await res.text();
+    if (!res.ok || !text.startsWith('BEGIN:VCALENDAR')) throw new Error(res.ok || res.status === 404 ? 'Sync is not available here.' : text);
+    vleLast = Date.now();
+    const r = vleMerge(icsEvents(text));
+    if (r.added || r.moved || r.linked) { save(); renderRail(); renderMain(); renderDrawer(); }
+    const parts = [r.added && `${r.added} new`, r.moved && `${r.moved} moved`, r.unknown && `${r.unknown} skipped (course not in Ledger)`].filter(Boolean);
+    if (manual || r.added || r.moved) toast(`VLE synced: ${parts.join(', ') || 'nothing new'}.`);
+  } catch (e) { toast(`VLE sync failed. ${e.message}`); }
+  finally { vleBusy = false; }
+}
+function openVle() {
+  const group = S.settings.vleGroup ?? [...new Set(S.assignments.flatMap(a => groupCodes(a.title)))].join(', ');
+  $('#dlg-import').innerHTML = `
+    <div class="dlg-head"><h2 id="imp-h">VLE sync</h2><button class="btn quiet small" data-action="close-dlg">Close <kbd>Esc</kbd></button></div>
+    <div class="dlg-body">
+      <p style="margin:0 0 8px;color:var(--ink-2)">In the <a href="https://vle.unikl.edu.my/calendar/export.php" target="_blank" rel="noopener">VLE export page</a>, choose All events and Recent and next 60 days, then Get calendar URL. Paste it here. Keep it private: anyone with it can read your calendar.</p>
+      <label for="vle-url">Calendar link</label>
+      <input type="password" id="vle-url" autocomplete="off" style="width:100%;margin:4px 0 12px" value="${h(S.settings.vleUrl || '')}">
+      <label for="vle-group">Your lab group (leave empty to show all)</label>
+      <input type="text" id="vle-group" autocomplete="off" placeholder="L02-B02" style="width:100%;margin:4px 0 0" value="${h(group)}">
+      <div class="dlg-foot">${S.settings.vleUrl ? `<button class="btn quiet" data-action="vle-off">Turn off</button>` : '<span></span>'}
+        <button class="btn primary" data-action="vle-save">Save and sync</button></div>
+    </div>`;
+  if (!$('#dlg-import').open) $('#dlg-import').showModal();
 }
 function exportJSON() {
   const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
