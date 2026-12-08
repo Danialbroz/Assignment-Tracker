@@ -2530,7 +2530,26 @@ async function vleSync(manual) {
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const pushSub = async () => pushOK() ? (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() : null;
 const pushConfig = () => JSON.stringify({ url: S.settings.vleUrl, codes: S.courses.map(c => c.code), groups: Object.fromEntries(S.courses.map(c => [c.code, S.settings.vleGroups?.[c.id] || ''])),
-  due: S.assignments.filter(a => !isDone(a) && new Date(a.dueAt) > Date.now()).map(a => ({ id: a.id, code: course(a.courseId)?.code || '', title: a.title, due: +new Date(a.dueAt) })) }); // for "due soon" alerts
+  due: S.assignments.filter(a => !isDone(a) && new Date(a.dueAt) > Date.now()).map(a => ({ id: a.id, code: course(a.courseId)?.code || '', title: a.title, due: +new Date(a.dueAt) })), // for "due soon" alerts
+  remind: remindPrefs() });
+// an alarm stays for an hour after its time, as long as the server still sends it
+function remindPrefs() { const r = S.settings.remind || {}; return { day: r.day !== false, week: r.week === true, alarms: (r.alarms || []).filter(t => t > Date.now() - 3600000) }; }
+function alarmItems() {
+  return remindPrefs().alarms.filter(t => t > Date.now()).map(t => `<li><span>${new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })}</span><button data-action="alarm-del" data-id="${t}" aria-label="Remove reminder">×</button></li>`).join('');
+}
+function saveRemind(change) {
+  S.settings.remind = { ...remindPrefs(), ...change }; save();
+  $$('[data-action="remind-toggle"]').forEach(sw => sw.setAttribute('aria-checked', S.settings.remind[sw.dataset.id])); // in place, so the thumb slides
+  $$('.remind-list').forEach(l => { l.innerHTML = alarmItems(); });
+  pushRefresh().then(ok => { if (ok === false) toast('Could not reach the server. Open Ledger again later to finish saving this reminder.'); });
+}
+$('#alarm-input').addEventListener('change', e => {
+  const t = +fromInput(e.target.value), alarms = remindPrefs().alarms;
+  if (!(t > Date.now())) return toast('Pick a time that has not passed yet.');
+  if (alarms.length >= 10) return toast('You can have 10 reminders at most. Remove one first.');
+  saveRemind({ alarms: [...new Set([...alarms, t])].sort((a, b) => a - b) });
+  toast('Reminder set.');
+});
 async function pushSend(sub, hello) {
   const config = pushConfig();
   const res = await fetch('/push', { method: 'POST', body: JSON.stringify({ ...JSON.parse(config), sub, hello }) });
