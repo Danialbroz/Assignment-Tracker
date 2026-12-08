@@ -2578,12 +2578,15 @@ async function pushOff() {
   await sub.unsubscribe();
   paintPush(false);
 }
-async function pushRefresh() { // keep the server's copy of the link, courses and groups current
-  try {
-    const sub = await pushSub(); if (!sub) return;
-    if (!S.settings.vleUrl) await pushOff();
-    else if (localStorage.getItem(KEY + '.push') !== pushConfig()) await pushSend(sub, false);
-  } catch (e) {} // retried the next time Ledger is opened
+let pushQueue = Promise.resolve(); // one update at a time, or the server could send the same reminder twice
+function pushRefresh() { // keep the server's copy of the link, courses, groups and reminders current
+  return pushQueue = pushQueue.then(async () => {
+    try {
+      const sub = await pushSub(); if (!sub) return;
+      if (!S.settings.vleUrl) await pushOff();
+      else if (localStorage.getItem(KEY + '.push') !== pushConfig()) await pushSend(sub, false);
+    } catch (e) { return false; } // retried the next time Ledger is opened
+  });
 }
 function saveVle() {
   S.settings.vleUrl = $('#vle-url').value.trim(); S.settings.vleGroups = Object.fromEntries($$('[data-vle-group]').map(i => [i.dataset.vleGroup, i.value.trim()])); delete S.settings.vleGroup; save();
