@@ -1677,7 +1677,6 @@ function viewWeek() {
         const c = course(x.courseId);
         return `<button class="tt-cls" data-action="tt-view"data-id="${h(x.id)}" style="--c:${col(c?.colour)};grid-column:${colOf(toMin(x.start))} / ${colOf(toMin(x.end))}">
           <b>${h(c?.name || c?.code || '?')}</b>
-          <span class="mono">${h(c?.code || '')}</span>
           <span>${h(x.start)}–${h(x.end)}</span>
           ${x.room ? `<span>Room: ${h(x.room)}</span>` : ''}<span class="tt-type">${h(TT_TYPES[x.type] || 'Lecture')}</span>${x.group ? `<span>Group: ${h(x.group)}</span>` : ''}${x.lecturer ? `<span>${h(x.lecturer)}</span>` : ''}
         </button>`; }).join('')}</div>
