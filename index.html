@@ -2416,8 +2416,7 @@ function rowsFromText(text) {
     return { accept: true, title: p.title || line, courseId: p.courseId || def, due: toInput(d), weight: p.weight, estimate: p.estimate ?? (FIXED.test(line) ? 8 : 3) };
   }).filter(Boolean);
 }
-function parseICS(text) {
-  const def = $('#imp-course')?.value || S.courses[0]?.id;
+function icsEvents(text) {
   const lines = text.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/\r?\n/);
   const out = []; let ev = null;
   const toDate = v => {
