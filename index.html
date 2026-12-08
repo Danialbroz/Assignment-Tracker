@@ -2663,6 +2663,11 @@ document.addEventListener('click', e => {
       rows.forEach(r => S.assignments.push({ id: uid(), courseId: r.courseId, title: r.title.trim(), dueAt: fromInput(r.due).toISOString(), startAt: new Date().toISOString(), weightPct: num(r.weight, 0), estimateHrs: num(r.estimate, 3), status: 'Not started', score: null, maxScore: null, subtasks: [], notes: '', links: [], createdAt: new Date().toISOString() }));
       save(); $('#dlg-import').close(); renderRail(); renderMain(); toast(`Imported ${rows.length} ${rows.length === 1 ? 'item' : 'items'}.`); break;
     }
+    case 'vle': openVle(); break;
+    case 'vle-save':
+      S.settings.vleUrl = $('#vle-url').value.trim(); S.settings.vleGroup = $('#vle-group').value.trim(); save();
+      $('#dlg-import').close(); vleSync(true); break;
+    case 'vle-off': delete S.settings.vleUrl; save(); $('#dlg-import').close(); toast('VLE sync turned off.'); break;
     case 'profile-edit': openProfile(); break;
     case 'pf-photo': $('#pf-photo-file').click(); break;
     case 'pf-photo-rm': ui.quick.photo = null; pfPrev(); break;
