@@ -2499,7 +2499,7 @@ async function vleSync(manual) {
   finally { vleBusy = false; }
 }
 function openVle() {
-  const group = S.settings.vleGroup ?? [...new Set(S.assignments.flatMap(a => groupCodes(a.title)))].join(', ');
+  const group = id => S.settings.vleGroups?.[id] ?? [...new Set(S.assignments.filter(a => a.courseId === id).flatMap(a => groupCodes(a.title)))].join(', ');
   $('#dlg-import').innerHTML = `
     <div class="dlg-head"><h2 id="imp-h">VLE sync</h2><button class="btn quiet small" data-action="close-dlg">Close <kbd>Esc</kbd></button></div>
     <div class="dlg-body">
