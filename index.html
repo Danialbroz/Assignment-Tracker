@@ -729,11 +729,27 @@ input[readonly][type="datetime-local"] { cursor: pointer; }
   .set-pop.open > * { opacity: 1; transform: none; transition: opacity .3s ease, transform .5s cubic-bezier(.34,1.56,.64,1); }
   .set-pop.open > :nth-child(1) { transition-delay: .06s; } .set-pop.open > :nth-child(2) { transition-delay: .11s; } .set-pop.open > :nth-child(3) { transition-delay: .16s; }
   .set-pop.open > :nth-child(4) { transition-delay: .21s; } .set-pop.open > :nth-child(5) { transition-delay: .26s; } .set-pop.open > :nth-child(6) { transition-delay: .31s; }
-  .set-pop.open > :nth-child(7) { transition-delay: .36s; } .set-pop.open > :nth-child(8) { transition-delay: .41s; }
+  .set-pop.open > :nth-child(7) { transition-delay: .36s; } .set-pop.open > :nth-child(8) { transition-delay: .41s; } .set-pop.open > :nth-child(9) { transition-delay: .46s; }
   .set-pop .link-btn { text-align: left; padding: 6px 2px; font-size: 14px; color: var(--ink-2); text-decoration: none; }
   .set-pop .link-btn:hover { color: var(--accent-ink); }
   .set-pop .theme-sw { margin: 6px 0 4px; }
+  .set-pop { max-height: calc(100dvh - 90px); overflow-y: auto; }
 }
+/* Reminder options: drop down under the notification switch once its thumb has slid across */
+.remind { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s cubic-bezier(.22,1,.36,1), opacity .2s ease; }
+.remind.open { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .45s cubic-bezier(.22,1,.36,1) .45s, opacity .3s ease .45s; }
+.remind > * { min-height: 0; overflow: hidden; }
+.remind-box { margin: 2px 0 4px; padding: 6px 10px; border: 1px solid var(--rule-strong); border-radius: 14px; }
+.remind-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-size: 12.5px; color: var(--ink-2); }
+.remind .theme-sw.mini { flex: none; width: 56px; margin: 0; }
+.mini .ts-opt { padding: 2px 0; line-height: 1; }
+.mini .ts-opt svg { width: 13px; height: 13px; }
+.remind-add { flex: none; width: 56px; padding: 4px 0; border: 0; border-radius: 999px; background: var(--accent-btn); color: var(--on-accent); font: 600 12px var(--sans); cursor: pointer; }
+.remind-list { list-style: none; margin: 0; padding: 0; }
+.remind-list li { display: flex; align-items: center; justify-content: space-between; font: 500 12px var(--mono, var(--sans)); color: var(--muted); }
+.remind-list button { padding: 2px 8px; border: 0; background: none; color: var(--muted); font-size: 17px; cursor: pointer; }
+.remind-list button:hover { color: var(--accent-ink); }
+.rail-foot.open .set-menu-in { max-height: calc(100vh - 100px); overflow-y: auto; }
 /* Today calendar */
 .cal { display: grid; grid-template-columns: minmax(0, 1fr) 300px; margin: 8px 0 34px; border: 1px solid var(--glass-edge); border-radius: 26px; background: color-mix(in srgb, var(--paper) 65%, transparent); box-shadow: 0 18px 50px rgba(20,12,40,.14), inset 0 1px 0 var(--glass-hi); overflow: hidden; }
 .cal button { font: inherit; color: inherit; cursor: pointer; }
