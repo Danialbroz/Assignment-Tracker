@@ -2711,8 +2711,12 @@ document.addEventListener('click', e => {
     case 'vle-save': saveVle(); $('#dlg-import').close(); vleSync(true); pushRefresh(); break;
     case 'vle-off': delete S.settings.vleUrl; save(); $('#dlg-import').close(); pushOff().catch(() => {}); toast('VLE sync turned off.'); break;
     case 'push-toggle':
-      if (t.dataset.on) { $('#dlg-import').close(); pushOff().then(() => toast('Notifications are off for this device.'), () => toast('Could not turn off notifications. Try again.')); }
-      else { saveVle(); $('#dlg-import').close(); pushOn().then(() => vleSync()); } // pushOn asks permission while still inside the click; the quiet sync keeps its message on screen
+      if (ui.pushBusy) break;
+      if (!ui.pushOn && !S.settings.vleUrl) { toast('Add your VLE calendar link first.', { label: 'VLE sync', fn: openVle }); break; }
+      ui.pushBusy = true; paintPush(!ui.pushOn); // slide at once; a failure slides it back
+      (ui.pushOn ? pushOn() // asks permission while still inside the click
+        : pushOff().then(() => toast('Notifications are off for this device.'), () => { paintPush(true); toast('Could not turn off notifications. Try again.'); })
+      ).finally(() => { ui.pushBusy = false; });
       break;
     case 'profile-edit': openProfile(); break;
     case 'pf-photo': $('#pf-photo-file').click(); break;
