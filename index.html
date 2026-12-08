@@ -2504,7 +2504,8 @@ async function vleSync(manual) {
 /* Notifications while Ledger is closed: this device registers with /push, worker/watch.js checks hourly */
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const pushSub = async () => pushOK() ? (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() : null;
-const pushConfig = () => JSON.stringify({ url: S.settings.vleUrl, codes: S.courses.map(c => c.code), groups: Object.fromEntries(S.courses.map(c => [c.code, S.settings.vleGroups?.[c.id] || ''])) });
+const pushConfig = () => JSON.stringify({ url: S.settings.vleUrl, codes: S.courses.map(c => c.code), groups: Object.fromEntries(S.courses.map(c => [c.code, S.settings.vleGroups?.[c.id] || ''])),
+  due: S.assignments.filter(a => !isDone(a) && new Date(a.dueAt) > Date.now()).map(a => ({ id: a.id, code: course(a.courseId)?.code || '', title: a.title, due: +new Date(a.dueAt) })) }); // for "due soon" alerts
 async function pushSend(sub, hello) {
   const config = pushConfig();
   const res = await fetch('/push', { method: 'POST', body: JSON.stringify({ ...JSON.parse(config), sub, hello }) });
