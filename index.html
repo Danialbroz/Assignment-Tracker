@@ -1127,7 +1127,10 @@ async function syncPull() {
     const raw = await puter.kv.get(KEY);
     const r = raw ? JSON.parse(raw) : null;
     if (!r || !Array.isArray(r.courses) || !Array.isArray(r.assignments) || !r.settings) { if (S.updatedAt) syncPush(); return; }
-    if ((r.updatedAt || 0) > (S.updatedAt || 0)) {
+    // An empty device syncing for the first time takes the cloud copy, even if a tap ("Got it", theme) made it look newer.
+    const fresh = !localStorage.getItem(KEY + '.synced') && !S.assignments.length && !(S.archive || []).length && !(S.timetable || []).length;
+    localStorage.setItem(KEY + '.synced', '1');
+    if (fresh || (r.updatedAt || 0) > (S.updatedAt || 0)) {
       r.archive = r.archive || []; r.timetable = Array.isArray(r.timetable) ? r.timetable : [];
       S = r; localStorage.setItem(KEY, JSON.stringify(S));
       renderRail(); renderMain(); renderDrawer();
