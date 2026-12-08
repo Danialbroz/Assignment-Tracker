@@ -2528,6 +2528,7 @@ async function pushOff() {
   const sub = await pushSub(); if (!sub) return;
   await fetch('/push', { method: 'DELETE', body: JSON.stringify({ endpoint: sub.endpoint }) });
   await sub.unsubscribe();
+  paintPush(false);
 }
 async function pushRefresh() { // keep the server's copy of the link, courses and groups current
   try {
