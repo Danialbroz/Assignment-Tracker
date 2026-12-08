@@ -1,6 +1,7 @@
 // /push: register or remove a device for deadline notifications.
 import { validLink, fetchCalendar, upcoming } from '../lib/vle.mjs';
 import { vapidKeys, sendPush, b64 } from '../lib/push.mjs';
+import { dueSoon, reminder } from '../lib/remind.mjs';
 
 // only real browser push services, so this cannot be used to call other sites
 const PUSH_HOST = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
