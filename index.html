@@ -2757,6 +2757,18 @@ function askSubmit(a, rowEl) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('.q-confirm.fx')?.remove(); });
 
+/* ---------- close the assignment panel: click the same assignment again, or any empty spot ---------- */
+let pressInDrawer = false; // a text selection dragged out of the panel must not close it
+document.addEventListener('pointerdown', e => { pressInDrawer = !!e.target.closest('#drawer'); }, true);
+document.addEventListener('click', e => { // capture phase: runs before anything re-renders the clicked element
+  if (!ui.drawerId || pressInDrawer || e.target.closest('#drawer, dialog, .q-confirm, .dtp-scrim, .quick-scrim, #set-pop')) return;
+  const same = e.target.closest('[data-action="open"]')?.dataset.id === ui.drawerId;
+  if (!same && e.target.closest('button, a, input, select, textarea, label, [data-action]')) return; // other controls keep working
+  if (same) { e.preventDefault(); e.stopPropagation(); }
+  ui.lastFocus = null; // no focus jump back, which could scroll the page
+  closeDrawer();
+}, true);
+
 /* ---------- click delegation ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-action]'); if (!t) return;
