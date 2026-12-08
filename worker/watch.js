@@ -22,14 +22,23 @@ export default {
     for (const { name } of (await env.PUSH.list({ prefix: 'd:' })).keys) {
       try {
         const device = await env.PUSH.get(name, 'json');
-        if (!calendars.has(device.url)) calendars.set(device.url, await fetchCalendar(device.url));
-        const changes = news(upcoming(calendars.get(device.url), device.codes, device.groups), device.seen);
-        if (!changes.length) continue; // no write: the free plan counts them
-        const sent = await sendPush(keys, device.sub, message(changes));
-        if (sent.status === 404 || sent.status === 410) await env.PUSH.delete(name); // notifications were switched off
-        else if (sent.ok) await env.PUSH.put(name, JSON.stringify({ ...device, seen: { ...device.seen, ...Object.fromEntries(changes.map(c => [c.uid, c.due])) } }));
-        else console.log('push refused', sent.status); // left unseen, so the next hour retries
-      } catch (e) { console.log('check failed', e.message); }
+        let changed = false, gone = false;
+        // sends one alert and remembers what it covered; a refused one stays unmarked, so the next hour retries
+        const tell = async (list, text, field, id) => {
+          if (!list.length || gone) return;
+          const sent = await sendPush(keys, device.sub, text(list));
+          if (sent.status === 404 || sent.status === 410) gone = true; // notifications were switched off
+          else if (sent.ok) { device[field] = { ...device[field], ...Object.fromEntries(list.map(x => [x[id], x.due])) }; changed = true; }
+          else console.log('push refused', sent.status);
+        };
+        await tell(dueSoon(device.due || [], device.reminded || {}), reminder, 'reminded', 'id'); // first: works even if the VLE is down
+        try {
+          if (!calendars.has(device.url)) calendars.set(device.url, await fetchCalendar(device.url));
+          await tell(news(upcoming(calendars.get(device.url), device.codes, device.groups), device.seen), message, 'seen', 'uid');
+        } catch (e) { console.log('check failed', e.message); }
+        if (gone) await env.PUSH.delete(name);
+        else if (changed) await env.PUSH.put(name, JSON.stringify(device)); // no write otherwise: the free plan counts them
+      } catch (e) { console.log('device failed', e.message); }
     }
   }
 };
