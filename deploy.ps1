@@ -1,6 +1,6 @@
 # Publish the site to https://ledger-dan.pages.dev
 # Only the files listed here go online. Add any new file the site needs.
-$files = 'index.html', 'logo.svg', 'apple-touch-icon.png'
+$files = 'index.html', 'logo.svg', 'apple-touch-icon.png', 'sw.js', 'manifest.webmanifest'
 $out = Join-Path $env:TEMP 'ledger-dan-site'
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory $out | Out-Null
