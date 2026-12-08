@@ -1,0 +1,11 @@
+name = "ledger-dan-watch"
+main = "watch.js"
+compatibility_date = "2026-12-01"
+workers_dev = false   # no public address: it only runs on the timer
+
+[triggers]
+crons = ["0 * * * *"]
+
+[[kv_namespaces]]
+binding = "PUSH"
+id = "2e8e2db4f87a473f98ecded21b37178a"
