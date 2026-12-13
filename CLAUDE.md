@@ -1,4 +1,4 @@
-Live at https://ledger-dan.pages.dev (Cloudflare Pages).
+Live at https://assignment-tracker-dan.pages.dev (Cloudflare Pages).
 
 After every change: run `.\deploy.ps1`, then commit and push to main. A push alone does not update Cloudflare.
 A new file the site needs must also be listed in `deploy.ps1`.
