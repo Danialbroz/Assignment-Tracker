@@ -1,6 +1,6 @@
 # Publish the site to https://assignment-tracker-dan.pages.dev
 # Only the files listed here go online. Add any new file the site needs.
-$files = 'index.html', 'logo.svg', 'apple-touch-icon.png', 'sw.js', 'manifest.webmanifest'
+$files = 'index.html', 'logo.svg', 'favicon-64.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'sw.js', 'manifest.webmanifest'
 $out = Join-Path $env:TEMP 'assignment-tracker-dan-site'
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory $out | Out-Null
