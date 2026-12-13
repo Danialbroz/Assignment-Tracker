@@ -225,6 +225,7 @@ section + section { margin-top: 44px; }
 .title-link { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: none; }
 .title-link:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule-strong); }
 
+.recent-m { display: none; } /* phone only: Recently submitted sits under the calendar */
 .side-block + .side-block { margin-top: 34px; }
 .side-h { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--ink); }
 .load-mini { list-style: none; margin: 0; padding: 0; }
@@ -1009,6 +1010,22 @@ main { padding-bottom: 130px; }
     .cal-side { border-left: 0; border-top: 1px solid var(--rule); contain: none; }
   }
 }
+@media (max-width: 760px) {
+  /* Today on phones: Recently submitted goes to the very bottom, lists are tighter */
+  .recent-side { display: none; }
+  .recent-m { display: block; margin-top: 32px; }
+  .today-grid { gap: 0; }
+  .today-grid section + section { margin-top: 24px; }
+  .today-grid .now-item { padding: 9px 0 8px; gap: 0 12px; grid-template-columns: 26px minmax(0, 1fr); }
+  .today-grid .rank { font-size: 24px; }
+  .today-grid .now-title { gap: 8px; }
+  .today-grid .now-title .title-link { font-size: 15px; }
+  .today-grid .reason { font-size: 11px; }
+  .today-grid .ledger tr.group th { padding-top: 12px; padding-bottom: 4px; font-size: 14.5px; }
+  .today-grid .ledger tr.row { padding: 7px 0; }
+  .today-grid .ledger tr.row td:nth-child(3) { margin-bottom: 3px; }
+  .today-grid .ledger tr.row .title-link { font-size: 14px; line-height: 1.3; }
+}
 </style>
 </head>
 <body>
@@ -1547,6 +1564,13 @@ function viewToday() {
   const max = Math.max(cap * 1.5, ...days.map(d => d.load));
   const recent = S.assignments.filter(a => isDone(a) && new Date(a.dueAt) > addDays(now, -21) ).sort((a, b) => byDue(b, a)).slice(0, 5);
 
+  const recentHTML = `
+      <div class="side-block">
+        <h2 class="side-h">Recently submitted</h2>
+        ${recent.length ? `<ul class="done-list">${recent.map(a => `<li><span class="sq" style="--c:${col(course(a.courseId)?.colour)}"></span><span class="t">${h(a.title)}</span><button class="link-btn mono" style="font-size:11px" data-action="toggle-btn" data-id="${a.id}">Undo</button></li>`).join('')}</ul>` : `<p class="muted" style="margin:0;font-size:13px">Nothing submitted in the last three weeks.</p>`}
+      </div>
+  `;
+
   const welcome = S.settings.welcomed ? '' : `
   <aside class="welcome" aria-label="Welcome">
     <h2 class="serif">Welcome to Ledger</h2>
@@ -1579,14 +1603,12 @@ function viewToday() {
         ${tableHTML}
       </section>
     </div>
-    <aside aria-label="Overview">
-      <div class="side-block">
-        <h2 class="side-h">Recently submitted</h2>
-        ${recent.length ? `<ul class="done-list">${recent.map(a => `<li><span class="sq" style="--c:${col(course(a.courseId)?.colour)}"></span><span class="t">${h(a.title)}</span><button class="link-btn mono" style="font-size:11px" data-action="toggle-btn" data-id="${a.id}">Undo</button></li>`).join('')}</ul>` : `<p class="muted" style="margin:0;font-size:13px">Nothing submitted in the last three weeks.</p>`}
-      </div>
+    <aside aria-label="Overview" class="recent-side">
+${recentHTML}
     </aside>
   </div>
-  ${calendarHTML(now)}`;
+  ${calendarHTML(now)}
+  <aside aria-label="Recently submitted" class="recent-m">${recentHTML}</aside>`;
 }
 
 /* ---------- CALENDAR (Today page) ---------- */
