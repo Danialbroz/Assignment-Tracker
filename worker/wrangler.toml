@@ -9,3 +9,8 @@ crons = ["* * * * *"]   # every minute, so an alarm rings on time
 [[kv_namespaces]]
 binding = "PUSH"
 id = "2e8e2db4f87a473f98ecded21b37178a"
+
+# PIN lock: the Guard class (lib/pin.mjs) is used by the site, which binds it as GUARD.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Guard"]

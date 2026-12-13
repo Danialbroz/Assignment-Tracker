@@ -3,6 +3,9 @@ import { fetchCalendar, upcoming } from '../lib/vle.mjs';
 import { vapidKeys, sendPush } from '../lib/push.mjs';
 import { when, reminders, mark } from '../lib/remind.mjs';
 
+// the PIN lock's Durable Object has to be exported from a worker
+export { Guard } from '../lib/pin.mjs';
+
 export function news(events, seen) {
   return events.filter(e => seen[e.uid] !== e.due).map(e => ({ ...e, moved: e.uid in seen }));
 }

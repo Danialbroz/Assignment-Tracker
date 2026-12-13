@@ -6,3 +6,9 @@ compatibility_date = "2026-12-01"
 [[kv_namespaces]]
 binding = "PUSH"
 id = "2e8e2db4f87a473f98ecded21b37178a"
+
+# PIN lock: counts wrong PINs. The class lives in the notification worker (worker/wrangler.toml).
+[[durable_objects.bindings]]
+name = "GUARD"
+class_name = "Guard"
+script_name = "ledger-dan-watch"
